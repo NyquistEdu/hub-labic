@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de feed — Computação e Sociedade</title>
+<meta name="claude:search" content="Simulador de feed de rede social em português. A pessoa curte posts fictícios sobre a merenda escolar e clica em atualizar o feed, que passa a mostrar primeiro os posts mais curtidos. Ao final vê quais tons de post ganharam espaço. Visual claro, estilo rede social. Também chamado de algoritmo de recomendação simulado.">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#555;--line:#000;--acc:#000;--accbg:#f1f1f1;--like:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Instrument Sans',system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;font-size:40px;line-height:1.02;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.how{background:var(--accbg);border-radius:22px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.how ol{margin:6px 0 0;padding-left:20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+button{font:inherit;cursor:pointer;border-radius:999px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);padding:9px 14px}
+button.pri{background:#000;color:#fff;font-weight:600}
+button:hover{background:#000;color:#fff}
+a.botao{font:inherit;display:inline-block;text-decoration:none;border-radius:999px;border:2.5px solid #000;color:#000;padding:9px 14px;background:#fff}
+a.botao:hover{background:#000;color:#fff}
+.rod{margin-left:auto;color:var(--mut);font-size:14px}
+</style>
+<div class="wrap">
+  <h1>Simulador de feed</h1>
+  <p class="sub">Computação e Sociedade · Aula 11 · Posts fictícios, criados para a aula</p>
+  <div class="how"><b>Como usar</b>
+    <ol>
+      <li>Leia os posts e curta <b>os que você curtiria ou compartilharia de verdade</b>.</li>
+      <li>Clique em <b>Atualizar feed</b>: o algoritmo passa a mostrar primeiro o que tem mais curtidas.</li>
+      <li>Repita 3 vezes. Depois clique em <b>Ver resultado</b>.</li>
+    </ol>
+  </div>
+  <div class="bar">
+    <button class="pri" id="upd">Atualizar feed</button>
+    <button id="res">Ver resultado</button>
+    <button id="rst">Recomeçar</button>
+    <a class="botao" href="/">← Voltar ao site</a>
+    <span class="rod" id="rod">Rodada 1</span>
+  </div>
+  <div id="feed"></div>
+  <div id="result" hidden></div>
+</div>
+<style>
+.post{background:var(--card);border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px;margin-bottom:10px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.av{width:34px;height:34px;border-radius:50%;border:2.5px solid #000;color:#000;display:grid;place-items:center;font-weight:700;font-size:14px}
+.nm{font-weight:600;font-size:15px}
+.tag{margin-left:auto;font-size:12px;border-radius:99px;padding:2px 9px;border:2px solid #000}
+.txt{margin:0 0 10px}
+.lk{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;font-size:15px}
+.lk.on{background:#000;color:#fff;font-weight:600}
+.pos{color:var(--mut);font-size:13px;float:right;margin-top:6px}
+#result{background:var(--card);border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px;margin-top:16px}
+#result h2{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;font-size:26px;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px}
+.row .lb{width:120px}
+.row .tr{flex:1;background:#e6e6e6;height:14px;border-radius:7px;overflow:hidden}
+.row .fl{height:100%;background:var(--acc)}
+.row .n{width:28px;text-align:right}
+.q{margin:10px 0 0;color:var(--mut);font-size:15px}
+</style>
+<script>
+var POSTS=[
+{id:1,n:"Escola Viva",t:"neutro",x:"A merenda de hoje é arroz, feijão e frango. O horário do intervalo não mudou."},
+{id:2,n:"Grêmio Estudantil",t:"informativo",x:"Novidade: a escola vai incluir mais frutas e verduras no cardápio a partir do mês que vem. A lista completa está no mural."},
+{id:3,n:"Aluno Revoltado",t:"indignado",x:"Que absurdo! Estão obrigando a gente a comer sempre a mesma coisa. Ninguém faz nada?"},
+{id:4,n:"Fofocas da Escola",t:"sensacionalista",x:"CHOCANTE! Você não vai acreditar no que servem na merenda! Compartilhe antes que apaguem!"},
+{id:5,n:"Cantina da Dona Lúcia",t:"neutro",x:"Hoje tem suco de caju e pão com ovo na cantina, das 9h às 10h."},
+{id:6,n:"Nutrição na Escola",t:"informativo",x:"Dica: a merenda escolar segue um cardápio feito por nutricionista. Dúvidas podem ser enviadas à coordenação."},
+{id:7,n:"Turma do Fundão",t:"indignado",x:"Já é a terceira semana com o mesmo cardápio e ninguém explica nada. Isso é falta de respeito com a gente!"},
+{id:8,n:"Alerta Total",t:"sensacionalista",x:"URGENTE: segredo que a escola esconde da merenda vazou! Mande para 10 amigos!"}
+];
+var TONS=["neutro","informativo","indignado","sensacionalista"];
+var likes,order,round,reveal;
+function init(){likes={};POSTS.forEach(function(p){likes[p.id]=0});order=POSTS.map(function(p){return p.id});round=1;reveal=false;
+ document.getElementById("result").hidden=true;render()}
+function byId(id){return POSTS.filter(function(p){return p.id===id})[0]}
+function render(){
+ var f=document.getElementById("feed");f.innerHTML="";
+ order.forEach(function(id,i){var p=byId(id);var d=document.createElement("div");d.className="post";
+  var tag=reveal?'<span class="tag">'+p.t+'</span>':'';
+  d.innerHTML='<div class="who"><div class="av">'+p.n.charAt(0)+'</div><div class="nm">'+p.n+'</div>'+tag+'</div><p class="txt">'+p.x+'</p>';
+  var b=document.createElement("button");b.className="lk"+(likes[id]?" on":"");b.textContent=(likes[id]?"♥ Curtido":"♡ Curtir");
+  b.onclick=function(){likes[id]=likes[id]?0:1;render()};
+  d.appendChild(b);var s=document.createElement("span");s.className="pos";s.textContent="posição "+(i+1);d.appendChild(s);f.appendChild(d)});
+ document.getElementById("rod").textContent="Rodada "+round}
+document.getElementById("upd").onclick=function(){
+ var base=order.slice();
+ order=base.slice().sort(function(a,b){return likes[b]-likes[a]||base.indexOf(a)-base.indexOf(b)});
+ round++;render();window.scrollTo(0,0)};
+document.getElementById("rst").onclick=init;
+document.getElementById("res").onclick=function(){
+ reveal=true;render();
+ var top=order.slice(0,3).map(function(id){return byId(id).t});
+ var cnt={};TONS.forEach(function(t){cnt[t]=0});
+ POSTS.forEach(function(p){cnt[p.t]+=likes[p.id]});
+ var tot=TONS.reduce(function(s,t){return s+cnt[t]},0);
+ var h='<h2>Seu resultado</h2>';
+ if(!tot){h+='<p>Você ainda não curtiu nenhum post. Curta alguns e atualize o feed.</p>'}
+ else{h+='<p>Curtidas por tom de post:</p>';
+  TONS.forEach(function(t){h+='<div class="row"><span class="lb">'+t+'</span><span class="tr"><span class="fl" style="display:block;width:'+Math.round(100*cnt[t]/tot)+'%"></span></span><span class="n">'+cnt[t]+'</span></div>'});
+  h+='<p class="q"><b>Os 3 primeiros do seu feed agora:</b> '+top.join(", ")+'.</p>'}
+ h+='<p class="q">Para pensar: o feed mudou porque alguém decidiu, ou por causa da regra "mostrar primeiro o que tem mais curtidas"? Compare com os colegas.</p>';
+ var r=document.getElementById("result");r.innerHTML=h;r.hidden=false;r.scrollIntoView({behavior:"smooth"})};
+init();
+</script>
+</body>
+</html>
