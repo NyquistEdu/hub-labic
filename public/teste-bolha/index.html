@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quão fundo você está na bolha? — LABIC</title>
+<meta name="description" content="Teste rápido de 8 perguntas sobre filtro-bolha e recomendação de conteúdo. Nada é guardado.">
+<style>
+:root{--tinta:#000;--papel:#fff;--cinza:#555;--leve:#f1f1f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.5 'Instrument Sans',system-ui,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 70px}
+h1,h2{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;line-height:1.02;margin:0}
+h1{font-size:clamp(38px,9vw,60px)}
+h2{font-size:30px}
+.sub{color:var(--cinza);margin:8px 0 18px}
+.btn{font:inherit;font-weight:600;cursor:pointer;border:2.5px solid var(--tinta);background:var(--papel);color:var(--tinta);padding:.6rem 1.3rem;border-radius:999px;text-decoration:none;display:inline-block;transition:background .15s,color .15s}
+.btn:hover,.btn.pri{background:var(--tinta);color:var(--papel)}
+.btn.pri:hover{background:var(--papel);color:var(--tinta)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{border:2.5px solid var(--tinta);border-radius:26px;padding:18px 20px;margin:14px 0}
+.bolha{display:block;margin:6px auto 4px}
+.prog{height:12px;border:2.5px solid var(--tinta);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.prog i{display:block;height:100%;background:var(--tinta);width:0;transition:width .3s}
+.cnt{color:var(--cinza);font-size:15px}
+.q{font-size:22px;font-weight:600;margin:8px 0}
+.why{background:var(--leve);border-radius:16px;padding:10px 14px;font-size:16px;margin:10px 0 16px}
+ul{padding-left:20px;margin:8px 0}
+li{margin:5px 0}
+.fim{font-size:14px;color:var(--cinza);margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="ini">
+    <h1>Quão fundo você está na bolha?</h1>
+    <p class="sub">Computação e Sociedade · Aula 11 · Desinformação e Bolhas</p>
+    <div class="card">
+      <p>Oito perguntas rápidas sobre como você recebe informação. No fim você vê o tamanho da sua bolha e o que fazer para estourá-la.</p>
+      <p class="cnt">É uma autoavaliação, não uma medição científica. Nada do que você responde é guardado.</p>
+      <div class="row"><button class="btn pri" id="go">Começar</button><a class="btn" href="/">← Voltar ao site</a></div>
+    </div>
+  </div>
+  <div id="tela" hidden>
+    <div class="prog"><i id="barra"></i></div>
+    <div class="cnt" id="cnt"></div>
+    <svg class="bolha" id="svg" width="180" height="180" viewBox="0 0 180 180" aria-hidden="true"><circle id="c" cx="90" cy="90" r="22" fill="#fff" stroke="#000" stroke-width="2.5"/><circle cx="90" cy="90" r="8" fill="#000"/></svg>
+    <div class="card">
+      <p class="q" id="q"></p>
+      <p class="why" id="why"></p>
+      <div class="row"><button class="btn pri" id="sim">Sim</button><button class="btn" id="nao">Não</button></div>
+    </div>
+  </div>
+  <div id="res" hidden></div>
+</div>
+<script>
+var Q=[
+{t:"Quase todos os perfis que você segue pensam parecido com você?",w:"Seguir quem concorda com a gente é natural, mas o algoritmo aprende com isso e passa a mostrar ainda mais do mesmo.",b:true},
+{t:"Você costuma assistir ao que o aplicativo recomenda, sem procurar nada por conta própria?",w:"Quando a recomendação decide o que você vê, ela escolhe também o que você deixa de ver.",b:true},
+{t:"Nos últimos 7 dias você leu algo que contrariava a sua opinião?",w:"Conteúdo que discorda de você tende a aparecer menos no feed, porque costuma receber menos curtidas suas.",b:false},
+{t:"Você recebe notícias principalmente por grupos de mensagem e redes sociais, e não direto de sites de jornais?",w:"Nas redes, o conteúdo chega já escolhido por pessoas e por algoritmos, e muitas vezes sem a fonte original.",b:true},
+{t:"Antes de repassar um conteúdo, você costuma pesquisar quem o produziu?",w:"Pesquisar a fonte em outra aba é a leitura lateral, o hábito dos verificadores profissionais.",b:false},
+{t:"Você sabe como limpar ou desligar as recomendações personalizadas do seu aplicativo favorito?",w:"Quase todo aplicativo guarda um histórico que alimenta a personalização, e quase sempre dá para limpar.",b:false},
+{t:"Você já comparou o seu feed com o de um colega, lado a lado?",w:"Cada pessoa vê um feed diferente. Comparar é um jeito simples de perceber a sua bolha.",b:false},
+{t:"Quando um conteúdo te deixa com raiva, você costuma curtir ou repassar na hora?",w:"Conteúdo que gera raiva costuma ganhar muita curtida e compartilhamento, e o algoritmo passa a mostrá-lo mais.",b:true}
+];
+var i=0,pts=0;
+function $(id){return document.getElementById(id)}
+function desenha(){var r=22+Math.round(pts*8);$("c").setAttribute("r",r)}
+function mostra(){var q=Q[i];$("q").textContent=q.t;$("why").textContent=q.w;$("cnt").textContent="Pergunta "+(i+1)+" de "+Q.length;$("barra").style.width=(100*i/Q.length)+"%";desenha()}
+function resp(sim){if(sim===Q[i].b)pts++;i++;if(i>=Q.length)fim();else mostra()}
+function fim(){
+ $("tela").hidden=true;
+ var f=pts<=2?0:pts<=5?1:2;
+ var T=[["Bolha fina","Você parece buscar fontes variadas. Continue assim e confira de vez em quando se as recomendações não estão afunilando."],["Bolha média","Parte do que você vê é escolhida pelo algoritmo e por quem você segue. Pequenas mudanças de hábito já ampliam bastante o que chega a você."],["Bolha densa","Boa parte do que você vê foi escolhida por recomendação e por pessoas parecidas com você. A boa notícia é que dá para furar a bolha com hábitos simples."]];
+ var h='<h1>'+T[f][0]+'</h1><p class="sub">Você marcou '+pts+' de '+Q.length+' sinais de bolha.</p>';
+ h+='<svg class="bolha" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="'+(30+pts*8.5)+'" fill="#fff" stroke="#000" stroke-width="2.5"/><circle cx="100" cy="100" r="8" fill="#000"/></svg>';
+ h+='<div class="card"><p>'+T[f][1]+'</p></div>';
+ h+='<div class="card"><h2>Como estourar a bolha</h2><ul><li><b>Leitura lateral:</b> antes de repassar, abra outra aba e pesquise quem produziu o conteúdo.</li><li><b>Procure o outro lado:</b> siga ao menos algumas fontes que pensam diferente de você, e leia sem pressa.</li><li><b>Procure, não só receba:</b> busque o assunto por conta própria em vez de esperar que o feed traga.</li><li><b>Limpe o histórico</b> e ajuste as recomendações do aplicativo de vez em quando.</li><li><b>Desconfie da raiva:</b> se um conteúdo te irrita muito, respire antes de curtir ou repassar.</li></ul></div>';
+ h+='<div class="card"><h2>Para discutir em sala</h2><ul><li>Quais respostas mais puxaram o resultado da turma?</li><li>Por que o algoritmo mostra mais o que gera raiva?</li><li>A bolha é culpa do algoritmo, de quem a gente segue, ou das duas coisas?</li></ul></div>';
+ h+='<div class="row"><button class="btn pri" id="de">Refazer</button><a class="btn" href="/">← Voltar ao site</a></div><p class="fim">Autoavaliação sem validade científica. Nada do que você respondeu foi guardado.</p>';
+ $("res").innerHTML=h;$("res").hidden=false;$("de").onclick=reinicia;window.scrollTo(0,0)}
+function reinicia(){i=0;pts=0;$("res").hidden=true;$("tela").hidden=false;mostra();window.scrollTo(0,0)}
+$("go").onclick=function(){$("ini").hidden=true;reinicia()};
+$("sim").onclick=function(){resp(true)};
+$("nao").onclick=function(){resp(false)};
+</script>
+</body>
+</html>
