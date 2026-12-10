@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         source: "/painel-cepedi/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      {
+        source: "/tcc/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
   async rewrites() {
@@ -19,6 +23,9 @@ const nextConfig: NextConfig = {
       { source: "/teste-bolha", destination: "/teste-bolha/index.html" },
       { source: "/simulador-manipuladores", destination: "/simulador-manipuladores/index.html" },
       { source: "/simulador-manipuladores/guia", destination: "/simulador-manipuladores/guia.html" },
+      // Avaliação de TCC (app em apps/tcc, montado em public/tcc no build)
+      { source: "/tcc", destination: "/tcc/index.html" },
+      { source: "/tcc/:path*", destination: "/tcc/index.html" },
     ];
   },
 };
