@@ -5,7 +5,7 @@
   "description": "Vitrine e gestão do acervo do LABIC (Laboratório de Inovação e Criatividade, IFS Campus Lagarto)",
   "scripts": {
     "dev": "next dev",
-    "build:tcc": "npm --prefix apps/tcc ci --no-audit --no-fund && npm --prefix apps/tcc run build",
+    "build:tcc": "npm --prefix apps/tcc ci --include=dev --no-audit --no-fund && npm --prefix apps/tcc run build",
     "prebuild": "npm run build:tcc",
     "build": "next build",
     "start": "next start",
